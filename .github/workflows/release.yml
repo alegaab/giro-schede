@@ -1,0 +1,54 @@
+name: Pubblica versione macOS
+
+on:
+  push:
+    tags:
+      - 'v[0-9]*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - name: Scarica i sorgenti
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Compila e verifica app ed estensione
+        shell: bash
+        run: |
+          set -euo pipefail
+          build="$RUNNER_TEMP/GiroSchede-build"
+          xcodebuild -project GiroSchede.xcodeproj -scheme GiroSchede -configuration Release \
+            -destination 'generic/platform=macOS' -derivedDataPath "$build" \
+            ONLY_ACTIVE_ARCH=NO 'ARCHS=arm64 x86_64' -quiet build
+          app="$build/Build/Products/Release/GiroSchede.app"
+          extension="$app/Contents/PlugIns/SafariExtension.appex"
+          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")
+          test "$GITHUB_REF_NAME" = "v$version"
+          codesign --verify --deep --strict "$app"
+          for executable in "$app/Contents/MacOS/GiroSchede" "$extension/Contents/MacOS/SafariExtension"; do
+            architectures=$(lipo -archs "$executable")
+            grep -qw arm64 <<< "$architectures"
+            grep -qw x86_64 <<< "$architectures"
+          done
+          mkdir -p "$RUNNER_TEMP/distribuzione/GiroSchede"
+          ditto "$app" "$RUNNER_TEMP/distribuzione/GiroSchede/GiroSchede.app"
+          sed '/^!\[/d' README.md > "$RUNNER_TEMP/distribuzione/GiroSchede/LEGGIMI.md"
+          ditto -c -k --norsrc --noextattr --keepParent "$RUNNER_TEMP/distribuzione/GiroSchede" \
+            "$RUNNER_TEMP/GiroSchede-$version-macOS.zip"
+          unzip -tq "$RUNNER_TEMP/GiroSchede-$version-macOS.zip"
+
+      - name: Pubblica l’archivio
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/GiroSchede-$version-macOS.zip" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Giro Schede $version" --generate-notes
