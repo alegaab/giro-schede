@@ -70,7 +70,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         RunLoop.main.add(timer, forMode: .common)
         refresh()
 
-        if !UserDefaults.standard.bool(forKey: "hasLaunched") {
+        if !UserDefaults.standard.bool(forKey: "hasLaunched") || !settings.showsStatusItem {
             UserDefaults.standard.set(true, forKey: "hasLaunched")
             showSettings()
         }
@@ -183,7 +183,13 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         quit.target = NSApp
         menu.addItem(quit)
         item.menu = menu
+        item.isVisible = settings.showsStatusItem
         statusItem = item
+    }
+
+    private func setStatusItemVisibility(_ isVisible: Bool) {
+        settings.showsStatusItem = isVisible
+        statusItem?.isVisible = isVisible
     }
 
     private func updateMenu() {
@@ -194,7 +200,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func showSettings() {
         if window == nil {
-            let view = SetupView(model: settings, openSafari: openSafariSettings, requestAccess: requestAccess)
+            let view = SetupView(model: settings, openSafari: openSafariSettings, requestAccess: requestAccess,
+                                 setStatusItemVisibility: setStatusItemVisibility)
             let controller = NSHostingController(rootView: view)
             let configuration = NSWindow(contentViewController: controller)
             configuration.styleMask = [.titled, .closable, .fullSizeContentView]

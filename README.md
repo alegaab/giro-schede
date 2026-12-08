@@ -15,6 +15,8 @@ Serve macOS 13 o successivo. La build locale funziona su Apple Silicon e Intel.
 3. In **Safari → Impostazioni → Estensioni**, attiva **Giro Schede**. Consenti l’accesso ai siti di cui vuoi vedere titolo e anteprima.
 4. Apri **Configurazione** dall’icona di Giro Schede nella barra dei menu e concedi **Accessibilità**. Se l’app indica che la scorciatoia è ancora da configurare, verifica **Impostazioni di Sistema → Privacy e sicurezza → Monitoraggio input**. Tieni Giro Schede aperta quando usi Safari.
 
+In **Configurazione**, disattiva **Mostra l’icona nella barra dei menu** per nasconderla. La scorciatoia continua a funzionare mentre Giro Schede è aperta. Per ripristinare l’icona o uscire dall’app, riapri **GiroSchede.app** da **Applicazioni**.
+
 ## Comandi
 
 | Gesto | Risultato |
@@ -31,7 +33,7 @@ Le anteprime provengono dal contenuto già visualizzato in Safari. L’app riusa
 
 ## Se Safari mostra più copie
 
-Safari può trovare l’estensione anche dentro un’altra copia di Giro Schede, per esempio quella estratta dallo ZIP o avviata da Xcode. Chiudi le copie di prova, archivia o rimuovi i bundle duplicati e riapri la copia in **Applicazioni**. In **Safari → Impostazioni → Estensioni** verifica che ci sia una sola voce **Giro Schede** attiva. Controlla poi **Configurazione** nella barra dei menu per vedere lo stato della scorciatoia.
+Safari può trovare l’estensione anche dentro un’altra copia di Giro Schede, per esempio quella estratta dallo ZIP o avviata da Xcode. Chiudi le copie di prova, archivia o rimuovi i bundle duplicati e riapri la copia in **Applicazioni**. In **Safari → Impostazioni → Estensioni** verifica che ci sia una sola voce **Giro Schede** attiva. Controlla poi la finestra **Configurazione** per vedere lo stato della scorciatoia.
 
 ## Aprire il progetto
 

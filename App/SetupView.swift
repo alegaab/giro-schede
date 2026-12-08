@@ -1,17 +1,24 @@
+import AppKit
 import SwiftUI
 
 @MainActor
 final class SetupModel: ObservableObject {
+    private static let statusItemVisibilityKey = "showsStatusItem"
+
     @Published var extensionEnabled = false
     @Published var accessibilityGranted = false
     @Published var shortcutReady = false
     @Published var extensionError: String?
+    @Published var showsStatusItem = UserDefaults.standard.object(forKey: statusItemVisibilityKey) as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showsStatusItem, forKey: Self.statusItemVisibilityKey) }
+    }
 }
 
 struct SetupView: View {
     @ObservedObject var model: SetupModel
     let openSafari: () -> Void
     let requestAccess: () -> Void
+    let setStatusItemVisibility: (Bool) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
@@ -42,6 +49,22 @@ struct SetupView: View {
             }
             .padding(.horizontal, 12)
             .background(.quaternary.opacity(0.48), in: RoundedRectangle(cornerRadius: 12))
+
+            VStack(alignment: .leading, spacing: 6) {
+                Toggle("Mostra l’icona nella barra dei menu", isOn: Binding(
+                    get: { model.showsStatusItem }, set: setStatusItemVisibility
+                ))
+                .toggleStyle(.switch)
+                .controlSize(.small)
+
+                if !model.showsStatusItem {
+                    Text("Per ritrovare questa finestra, riapri Giro Schede da Applicazioni.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Button("Esci da Giro Schede") { NSApp.terminate(nil) }
+                        .buttonStyle(.link)
+                }
+            }
 
             Text("Tieni premuto Control per vedere le anteprime. Rilascialo per aprire la scheda evidenziata.")
                 .font(.callout)
