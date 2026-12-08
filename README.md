@@ -1,6 +1,10 @@
 # Giro Schede
 
-Giro Schede porta in Safari il gesto di `⌘Tab` di macOS, usando `⌃Tab` per passare tra le schede della finestra corrente. Il pannello usa AppKit e SwiftUI e segue l’aspetto chiaro o scuro di macOS.
+Giro Schede porta in Safari il gesto di `⌘Tab` di macOS, usando `⌃Tab` per passare tra le schede della finestra corrente. Il pannello compatto mostra l’anteprima grande della scheda evidenziata e le miniature delle schede vicine. Usa AppKit e SwiftUI e segue l’aspetto di macOS.
+
+![Pannello compatto di Giro Schede in modalità scura, con cinque schede di esempio](docs/pannello.png)
+
+[Scarica Giro Schede per macOS](https://github.com/alegaab/giro-schede/releases/latest)
 
 ## Configurazione
 
